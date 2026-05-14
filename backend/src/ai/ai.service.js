@@ -1,0 +1,412 @@
+
+/*
+const axios = require("axios");
+
+async function askAI(question) {
+
+  try {
+
+    const prompt = `
+You are a CRM AI assistant.
+
+Convert the user question into ONE intent only.
+
+Possible intents:
+
+GET_DEALS
+GET_TASKS
+GET_LEADS
+GET_CONTACTS
+GET_USERS
+
+Only return the intent name.
+
+User Question:
+${question}
+`;
+
+    const response = await axios.post(
+      "http://localhost:11434/api/generate",
+      {
+        model: "mistral",
+        prompt: prompt,
+        stream: false
+      }
+    );
+
+    return response.data.response.trim();
+
+  } catch (error) {
+
+    console.error("AI Error:");
+
+    console.error(error.message);
+
+    throw new Error("AI service failed");
+
+  }
+
+}
+
+module.exports = {
+  askAI
+};
+*/
+
+/* 12-05-2026
+
+const axios = require("axios");
+
+async function askAI(question) {
+
+  try {
+
+    const prompt = `
+You are an AI CRM assistant.
+
+Analyze the user question and return ONLY valid JSON.
+
+Possible intents:
+
+GET_DEALS
+GET_TASKS
+GET_LEADS
+GET_CONTACTS
+GET_USERS
+
+Possible filters:
+
+status
+assigned_user
+date_range
+amount_gt
+amount_lt
+priority
+
+Examples:
+
+Question:
+Show closed deals
+
+Response:
+{
+  "intent": "GET_DEALS",
+  "filters": {
+    "status": "CLOSED"
+  }
+}
+
+Question:
+Show high value deals
+
+Response:
+{
+  "intent": "GET_DEALS",
+  "filters": {
+    "amount_gt": 100000
+  }
+}
+
+Question:
+Pending tasks
+
+Response:
+{
+  "intent": "GET_TASKS",
+  "filters": {
+    "status": "PENDING"
+  }
+}
+
+Now analyze this question:
+
+${question}
+
+Return ONLY JSON.
+`;
+
+    const response = await axios.post(
+      "http://localhost:11434/api/generate",
+      {
+        model: "mistral",
+        prompt: prompt,
+        stream: false
+      }
+    );
+
+    let aiText =
+      response.data.response.trim();
+
+    // REMOVE MARKDOWN IF EXISTS
+
+    aiText = aiText
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+    const parsed =
+      JSON.parse(aiText);
+
+    return parsed;
+
+  } catch (error) {
+
+    console.error("AI Error:");
+
+    console.error(error.message);
+
+    throw new Error(
+      "AI parsing failed"
+    );
+
+  }
+
+}
+
+module.exports = {
+  askAI
+};
+
+*/
+
+
+
+
+
+const axios = require("axios");
+
+async function askAI(
+  question,
+  memory = []
+) {
+
+  try {
+
+    const prompt = `
+You are an AI CRM assistant.
+
+Analyze the user question and return ONLY valid JSON.
+
+Possible intents:
+
+GET_DEALS
+GET_TASKS
+GET_LEADS
+GET_CONTACTS
+GET_USERS
+
+GET_TOTAL_REVENUE
+GET_TOP_DEALS
+GET_PENDING_TASKS_COUNT
+GET_TOP_SALES_USERS
+
+GET_MONTHLY_REVENUE
+GET_WON_DEALS_COUNT
+GET_LOST_DEALS_COUNT
+GET_OVERDUE_TASKS
+GET_AVG_DEAL_SIZE
+
+Possible filters:
+
+status
+assigned_user
+date_range
+amount_gt
+amount_lt
+priority
+
+Examples:
+
+Question:
+Show closed deals
+
+Response:
+{
+  "intent": "GET_DEALS",
+  "filters": {
+    "status": "CLOSED"
+  }
+}
+
+Question:
+Show high value deals
+
+Response:
+{
+  "intent": "GET_DEALS",
+  "filters": {
+    "amount_gt": 100000
+  }
+}
+
+Question:
+Pending tasks
+
+Response:
+{
+  "intent": "GET_TASKS",
+  "filters": {
+    "status": "PENDING"
+  }
+}
+
+Question:
+What is total revenue?
+
+Response:
+{
+  "intent": "GET_TOTAL_REVENUE",
+  "filters": {}
+}
+
+Question:
+Top deals
+
+Response:
+{
+  "intent": "GET_TOP_DEALS",
+  "filters": {}
+}
+
+Question:
+How many pending tasks?
+
+Response:
+{
+  "intent": "GET_PENDING_TASKS_COUNT",
+  "filters": {}
+}
+
+Question:
+Top sales users
+
+Response:
+{
+  "intent": "GET_TOP_SALES_USERS",
+  "filters": {}
+}
+
+Question:
+Revenue this month
+
+Response:
+{
+  "intent": "GET_MONTHLY_REVENUE",
+  "filters": {}
+}
+
+Question:
+Won deals this month
+
+Response:
+{
+  "intent": "GET_WON_DEALS_COUNT",
+  "filters": {}
+}
+
+Question:
+Lost deals this month
+
+Response:
+{
+  "intent": "GET_LOST_DEALS_COUNT",
+  "filters": {}
+}
+
+Question:
+Overdue tasks
+
+Response:
+{
+  "intent": "GET_OVERDUE_TASKS",
+  "filters": {}
+}
+
+Question:
+Average deal size
+
+Response:
+{
+  "intent": "GET_AVG_DEAL_SIZE",
+  "filters": {}
+}
+
+Previous conversation:
+
+${JSON.stringify(memory)}
+
+Now analyze this question:
+
+${question}
+
+Return ONLY VALID JSON.
+Do not add explanations.
+Do not add markdown.
+Do not add text before or after JSON.
+`;
+
+    const response = await axios.post(
+      "http://localhost:11434/api/generate",
+      {
+        model: "mistral",
+        prompt: prompt,
+        stream: false
+      }
+    );
+
+    let aiText =
+      response.data.response.trim();
+
+    // REMOVE MARKDOWN IF EXISTS
+
+    aiText = aiText
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+   // const parsed =
+   //   JSON.parse(aiText);
+
+   // return parsed;
+   try {
+
+  const parsed =
+    JSON.parse(aiText);
+
+  return parsed;
+
+} catch (parseError) {
+
+  console.error(
+    "INVALID AI JSON:"
+  );
+
+  console.error(aiText);
+
+  return {
+
+    intent: "GET_DEALS",
+
+    filters: {}
+
+  };
+
+}
+
+  } catch (error) {
+
+    console.error("AI Error:");
+
+    console.error(error.message);
+
+    throw new Error(
+      "AI parsing failed"
+    );
+
+  }
+
+}
+
+module.exports = {
+  askAI
+};
