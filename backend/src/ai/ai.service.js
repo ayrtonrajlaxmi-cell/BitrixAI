@@ -171,7 +171,7 @@ module.exports = {
 
 
 
-
+/* 14-05-2026
 
 const axios = require("axios");
 
@@ -205,6 +205,8 @@ GET_WON_DEALS_COUNT
 GET_LOST_DEALS_COUNT
 GET_OVERDUE_TASKS
 GET_AVG_DEAL_SIZE
+
+GET_REVENUE_TREND
 
 Possible filters:
 
@@ -331,6 +333,16 @@ Response:
   "filters": {}
 }
 
+Question:
+Show revenue trend
+
+Response:
+{
+  "intent": "GET_REVENUE_TREND",
+  "filters": {}
+}
+
+
 Previous conversation:
 
 ${JSON.stringify(memory)}
@@ -392,6 +404,237 @@ Do not add text before or after JSON.
   };
 
 }
+
+  } catch (error) {
+
+    console.error("AI Error:");
+
+    console.error(error.message);
+
+    throw new Error(
+      "AI parsing failed"
+    );
+
+  }
+
+}
+
+module.exports = {
+  askAI
+};
+
+*/
+
+const axios = require("axios");
+
+async function askAI(question) {
+
+  try {
+
+    const prompt = `
+You are an AI CRM assistant.
+
+Analyze the user question and return ONLY valid JSON.
+
+Available CRM tables:
+
+deals
+tasks
+leads
+contacts
+users
+
+Possible filters:
+
+status
+priority
+amount_gt
+amount_lt
+date_range
+assigned_user
+created_by
+search
+limit
+sort_by
+sort_order
+
+Examples:
+
+Question:
+Show closed deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {
+    "status": "WON"
+  },
+  "limit": 5
+}
+
+Question:
+Show high value deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {
+    "amount_gt": 100000
+  },
+  "limit": 5
+}
+
+Question:
+Pending tasks
+
+Response:
+{
+  "table": "tasks",
+  "filters": {
+    "status": "PENDING"
+  },
+  "limit": 5
+}
+
+Question:
+Show overdue high priority tasks
+
+Response:
+{
+  "table": "tasks",
+  "filters": {
+    "priority": "HIGH",
+    "status": "PENDING"
+  },
+  "limit": 5
+}
+
+Question:
+Show leads
+
+Response:
+{
+  "table": "leads",
+  "filters": {},
+  "limit": 5
+}
+
+Question:
+Show contacts
+
+Response:
+{
+  "table": "contacts",
+  "filters": {},
+  "limit": 5
+}
+
+Question:
+Show users
+
+Response:
+{
+  "table": "users",
+  "filters": {},
+  "limit": 5
+}
+
+Question:
+Show deals created this month
+
+Response:
+{
+  "table": "deals",
+  "filters": {
+    "date_range": "THIS_MONTH"
+  },
+  "limit": 5
+}
+
+
+Question:
+Today's top 5 deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {
+    "date_range": "TODAY"
+  },
+  "limit": 5,
+  "sort_by": "amount",
+  "sort_order": "desc"
+}
+  
+Now analyze this question:
+
+${question}
+
+Return ONLY VALID JSON.
+Do not add explanations.
+Do not add markdown.
+Do not add text before or after JSON.
+`;
+
+    const response = await axios.post(
+      "http://localhost:11434/api/generate",
+      {
+  model: "phi3",
+
+  prompt,
+
+  stream: false,
+
+  options: {
+
+    temperature: 0,
+
+    num_predict: 60,
+
+    top_k: 10,
+
+    top_p: 0.5
+
+  }
+}
+    );
+
+    let aiText =
+      response.data.response.trim();
+
+    // REMOVE MARKDOWN
+
+    aiText = aiText
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+    try {
+
+      const parsed =
+        JSON.parse(aiText);
+
+      return parsed;
+
+    } catch (parseError) {
+
+      console.error(
+        "INVALID AI JSON:"
+      );
+
+      console.error(aiText);
+
+      return {
+
+        table: "deals",
+
+        filters: {},
+
+        limit: 20
+
+      };
+
+    }
 
   } catch (error) {
 

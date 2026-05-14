@@ -4,6 +4,9 @@ from "../components/KPICards";
 import ChatBox
 from "../components/ChatBox";
 
+import RevenueChart
+from "../components/charts/RevenueChart";
+
 export default function DashboardPage() {
 
   return (
@@ -17,7 +20,7 @@ export default function DashboardPage() {
       </h1>
 
       <KPICards />
-
+  <RevenueChart />
       <ChatBox />
 
     </div>

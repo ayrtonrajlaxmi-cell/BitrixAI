@@ -42,10 +42,16 @@ export default function ChatBox() {
         });
 
       const aiMessage = {
-        role: "ai",
-        text:
-          response.data.response
-      };
+
+  role: "ai",
+
+  text:
+    response.data.response,
+
+  data:
+    response.data.data
+
+};
 
       setMessages((prev) => [
         ...prev,

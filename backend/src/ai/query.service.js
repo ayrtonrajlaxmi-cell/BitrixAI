@@ -621,6 +621,40 @@ case "GET_AVG_DEAL_SIZE": {
 
 }
 
+case "GET_REVENUE_TREND": {
+
+  const revenueTrend =
+    await prisma.deals.groupBy({
+
+      by: ["created_at"],
+
+      _sum: {
+        amount: true
+      }
+
+    });
+
+  return revenueTrend.map((item) => ({
+
+    month:
+      new Date(
+        item.created_at
+      ).toLocaleString(
+        "default",
+        {
+          month: "short"
+        }
+      ),
+
+    revenue:
+      Number(
+        item._sum.amount || 0
+      )
+
+  }));
+
+}
+
     default:
 
       return {

@@ -86,9 +86,11 @@ const express = require("express");
 
 const router = express.Router();
 
+
+
 const {
-  executeIntent
-} = require("../ai/query.service");
+  buildQuery
+} = require("../ai/queryBuilder");
 
 const authMiddleware =
 require("../auth/auth.middleware");
@@ -97,13 +99,9 @@ const {
   askAI
 } = require("../ai/ai.service");
 
-const {
-  saveMemory,
-  getMemory
-} = require("../ai/memory.service");
 
 
-const { formatResponse} = require("../ai/formatter.service");
+
 
 
 // CHAT API
@@ -130,26 +128,29 @@ router.post(
 
       // GET PREVIOUS MEMORY
 
-      const memory =
-        await getMemory(req.user.id);
+     // const memory =
+     //   await getMemory(req.user.id);
 
       // ASK AI
 
-      const aiResponse =
-        await askAI(
-          question,
-          memory
-        );
+    //  const aiResponse =
+    //    await askAI(
+    //      question,
+     //     memory
+     //   );
+
+     const aiResponse =
+  await askAI(question);
 
       // EXECUTE QUERY
 
 
       
-      const data =
-        await executeIntent(
-          aiResponse,
-          req.user
-        );
+     const data =
+  await buildQuery(
+    aiResponse,
+    req.user
+  );
 
   
 
@@ -165,18 +166,15 @@ router.post(
       );
 
       const formattedResponse =
-  await formatResponse(
-    question,
-    safeData
-  );
+  `Found ${safeData.length} records`;
 
       // SAVE MEMORY
 
-      await saveMemory(
-        req.user.id,
-        question,
-        aiResponse
-      );
+    //  await saveMemory(
+   //     req.user.id,
+   //     question,
+   //     aiResponse
+    //  );
 
       // SAFE BIGINT SERIALIZATION
 
