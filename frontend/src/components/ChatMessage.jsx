@@ -59,19 +59,24 @@ export default function ChatMessage({
                   <tr key={index}>
 
                     {Object.values(row).map(
-                      (value, i) => (
+  (value, i) => (
 
-                        <td
-                          key={i}
-                          className="border p-2"
-                        >
+    <td
+      key={i}
+      className="border p-2"
+    >
 
-                          {String(value)}
+      {typeof value === "object" &&
+      value !== null
+        ? Object.values(value).join(
+            " | "
+          )
+        : String(value)}
 
-                        </td>
+    </td>
 
-                      )
-                    )}
+  )
+)}
 
                   </tr>
 

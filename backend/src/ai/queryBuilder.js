@@ -258,7 +258,15 @@ async function buildQuery(
 
   sort_by = "created_at",
 
-  sort_order = "desc"
+  sort_order = "desc",
+
+  operation,
+
+  aggregation,
+
+  field,
+
+  group_by
 
 } = aiResponse;
 
@@ -421,13 +429,45 @@ if (filters.assigned_user) {
 
 if (filters.priority) {
 
+  let priorityValue =
+    filters.priority;
+
+  // MAP HUMAN PRIORITIES
+
+  if (
+    filters.priority
+      .toUpperCase() ===
+    "HIGH"
+  ) {
+
+    priorityValue = "1";
+
+  }
+
+  if (
+    filters.priority
+      .toUpperCase() ===
+    "MEDIUM"
+  ) {
+
+    priorityValue = "2";
+
+  }
+
+  if (
+    filters.priority
+      .toUpperCase() ===
+    "LOW"
+  ) {
+
+    priorityValue = "3";
+
+  }
+
   where.priority = {
 
-    contains:
-      filters.priority,
-
-    mode:
-      "insensitive"
+    equals:
+      priorityValue
 
   };
 
@@ -598,6 +638,43 @@ if (table === "deals") {
 
 }
 
+
+if (table === "users") {
+
+  query.select = {
+
+    full_name: true,
+
+    email: true,
+
+    designation: true,
+
+    department: true,
+
+    is_active: true
+
+  };
+
+}
+
+if (table === "contacts") {
+
+  query.select = {
+
+    first_name: true,
+
+    last_name: true,
+
+    email: true,
+
+    phone: true,
+
+    company_name: true
+
+  };
+
+}
+
 // CLEAN TASKS
 
 if (table === "tasks") {
@@ -630,25 +707,150 @@ if (table === "tasks") {
 
 // CLEAN LEADS
 
+// CLEAN LEADS
+
 if (table === "leads") {
 
   query.select = {
 
-    full_name: true,
+    title: true,
+
+    name: true,
 
     email: true,
 
-    status: true
+    phone: true,
+
+    status: true,
+
+    amount: true,
+
+    bitrix_created_at: true
 
   };
 
 }
 
+
+
+// ======================
+// AGGREGATIONS
+// ======================
+// ======================
+// UNIVERSAL QUERY ENGINE
+// ======================
+
+// COUNT
+
+if (
+  operation === "aggregate" &&
+  aggregation === "count"
+) {
+
+  const total =
+    await prisma[table]
+      .count({
+        where
+      });
+
+  return {
+    count: total
+  };
+
+}
+
+// SUM
+
+if (
+  operation === "aggregate" &&
+  aggregation === "sum"
+) {
+
+  const result =
+    await prisma[table]
+      .aggregate({
+
+        where,
+
+        _sum: {
+          [field]: true
+        }
+
+      });
+
+  return {
+    total:
+      result._sum[field] || 0
+  };
+
+}
+
+// AVG
+
+if (
+  operation === "aggregate" &&
+  aggregation === "avg"
+) {
+
+  const result =
+    await prisma[table]
+      .aggregate({
+
+        where,
+
+        _avg: {
+          [field]: true
+        }
+
+      });
+
+  return {
+    average:
+      result._avg[field] || 0
+  };
+
+}
+
+// GROUP BY
+
+if (
+  operation === "groupBy"
+) {
+
+  const result =
+    await prisma[table]
+      .groupBy({
+
+        by: [group_by],
+
+        where,
+
+        _sum: {
+          [field]: true
+        },
+
+        orderBy: {
+          _sum: {
+            [field]:
+              "desc"
+          }
+        },
+
+        take: limit
+
+      });
+
+  return result;
+
+}
+
+// DEFAULT FIND MANY
+
 const result =
   await prisma[table]
     .findMany(query);
 
-  return result;
+return result;
 
 }
 

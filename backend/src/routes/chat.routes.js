@@ -139,8 +139,435 @@ router.post(
      //     memory
      //   );
 
-     const aiResponse =
-  await askAI(question);
+     let aiResponse;
+
+// ======================
+// FAST ANALYTICS ROUTING
+// ======================
+
+const lowerQuestion =
+  question.toLowerCase();
+
+// TOTAL REVENUE
+
+if (
+  lowerQuestion.includes(
+    "total revenue"
+  )
+) {
+
+  aiResponse = {
+
+      operation: "aggregate",
+
+    table: "deals",
+
+    aggregation: "sum",
+
+    field: "amount",
+
+    filters: {
+      status: "WON",
+      date_range:
+        "THIS_MONTH"
+    }
+
+  };
+
+}
+
+// AVG DEAL SIZE
+
+else if (
+  lowerQuestion.includes(
+    "average deal size"
+  )
+) {
+
+  aiResponse = {
+
+  operation: "aggregate",
+
+  table: "deals",
+
+  aggregation: "avg",
+
+  field: "amount",
+
+  filters: {
+    status: "WON"
+  }
+
+};
+
+}
+
+
+// COUNT WON DEALS
+
+else if (
+  lowerQuestion.includes(
+    "count won deals"
+  )
+) {
+
+  aiResponse = {
+
+    operation: "aggregate",
+
+    table: "deals",
+
+    aggregation: "count",
+
+    filters: {
+      status: "WON"
+    }
+
+  };
+
+}
+
+// WON DEALS COUNT
+
+// WON DEALS COUNT
+
+else if (
+  lowerQuestion.includes(
+    "won deals"
+  )
+) {
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      status: "WON"
+    },
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW TASKS OF USER
+
+else if (
+  lowerQuestion.includes(
+    "tasks of"
+  )
+) {
+
+  const parts =
+    question.split("of");
+
+  const userName =
+    parts[1]?.trim();
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+
+      assigned_user:
+        userName
+
+    },
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW PENDING TASKS
+
+else if (
+  lowerQuestion.includes(
+    "pending tasks"
+  )
+) {
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+      status: "PENDING"
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// SHOW HIGH PRIORITY TASKS
+
+else if (
+  lowerQuestion.includes(
+    "high priority tasks"
+  )
+) {
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+      priority: "HIGH"
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// TASKS ASSIGNED TO USER
+
+else if (
+  lowerQuestion.includes(
+    "tasks assigned to"
+  )
+) {
+
+  const name =
+    question
+      .split("assigned to")[1]
+      ?.trim();
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+      assigned_user: name
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// SHOW TASKS
+
+else if (
+  lowerQuestion.includes(
+    "show tasks"
+  ) ||
+  lowerQuestion.includes(
+    "latest tasks"
+  )
+) {
+
+  aiResponse = {
+
+    table: "tasks",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// DEALS ABOVE X
+
+else if (
+  lowerQuestion.includes(
+    "deals above"
+  )
+) {
+
+  const amount =
+    lowerQuestion.match(/\d+/)?.[0];
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      amount_gt: amount
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// DEALS BELOW X
+
+else if (
+  lowerQuestion.includes(
+    "deals below"
+  )
+) {
+
+  const amount =
+    lowerQuestion.match(/\d+/)?.[0];
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      amount_lt: amount
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// DEALS ASSIGNED TO USER
+
+else if (
+  lowerQuestion.includes(
+    "deals assigned to"
+  )
+) {
+
+  const name =
+    question
+      .split("assigned to")[1]
+      ?.trim();
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      assigned_user: name
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// SHOW DEALS
+
+else if (
+  lowerQuestion.includes(
+    "show deals"
+  ) ||
+  lowerQuestion.includes(
+    "latest deals"
+  )
+) {
+
+  aiResponse = {
+
+    table: "deals",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW LEADS
+
+// SHOW LEADS
+
+else if (
+  lowerQuestion.includes(
+    "show leads"
+  ) ||
+  lowerQuestion.includes(
+    "latest leads"
+  )
+) {
+
+  aiResponse = {
+
+    table: "leads",
+
+    limit: 5,
+
+    sort_by:
+      "bitrix_created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW CONTACTS
+
+else if (
+  lowerQuestion.includes(
+    "show contacts"
+  )
+) {
+
+  aiResponse = {
+
+    table: "contacts",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW USERS
+
+else if (
+  lowerQuestion.includes(
+    "show users"
+  )
+) {
+
+  aiResponse = {
+
+    table: "users",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// NORMAL AI
+
+else {
+
+  aiResponse =
+    await askAI(question);
+
+}
 
       // EXECUTE QUERY
 
@@ -165,8 +592,33 @@ router.post(
         )
       );
 
-      const formattedResponse =
-  `Found ${safeData.length} records`;
+      let formattedResponse = "";
+
+// ARRAY RESPONSE
+
+if (
+  Array.isArray(safeData)
+) {
+
+  formattedResponse =
+    `Found ${safeData.length} records`;
+
+}
+
+// OBJECT RESPONSE
+
+else if (
+  typeof safeData === "object"
+) {
+
+  formattedResponse =
+    JSON.stringify(
+      safeData,
+      null,
+      2
+    );
+
+}
 
       // SAVE MEMORY
 

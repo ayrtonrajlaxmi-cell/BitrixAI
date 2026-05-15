@@ -46,7 +46,11 @@ export default function ChatBox() {
   role: "ai",
 
   text:
-    response.data.response,
+  JSON.stringify(
+    response.data.data,
+    null,
+    2
+  ),
 
   data:
     response.data.data

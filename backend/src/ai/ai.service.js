@@ -565,15 +565,217 @@ Response:
   "sort_by": "amount",
   "sort_order": "desc"
 }
+
+Question:
+Total revenue this month
+
+Response:
+{
+  "table": "deals",
+  "aggregation": "sum",
+  "field": "amount",
+  "filters": {
+    "status": "WON",
+    "date_range": "THIS_MONTH"
+  }
+}
+
+Question:
+Average deal size
+
+Response:
+{
+  "table": "deals",
+  "aggregation": "avg",
+  "field": "amount"
+}
+
+Question:
+Won deals count
+
+Response:
+{
+  "table": "deals",
+  "aggregation": "count",
+  "filters": {
+    "status": "WON"
+  }
+}
+
+Question:
+Top sales users
+
+Response:
+{
+  "table": "deals",
+  "aggregation": "groupBy",
+  "group_by": "assigned_user_id",
+  "field": "amount",
+  "filters": {
+    "status": "WON"
+  }
+}
+  
+Examples:
+
+Question:
+Show top 10 won deals this month
+
+Response:
+{
+  "table": "deals",
+  "operation": "findMany",
+  "filters": {
+    "status": "WON",
+    "date_range": "THIS_MONTH"
+  },
+  "sort_by": "amount",
+  "sort_order": "desc",
+  "limit": 10
+}
+
+Question:
+Total revenue this month
+
+Response:
+{
+  "table": "deals",
+  "operation": "aggregate",
+  "aggregation": "sum",
+  "field": "amount",
+  "filters": {
+    "status": "WON",
+    "date_range": "THIS_MONTH"
+  }
+}
+
+Question:
+Average deal size
+
+Response:
+{
+  "table": "deals",
+  "operation": "aggregate",
+  "aggregation": "avg",
+  "field": "amount"
+}
+
+Question:
+Top sales users
+
+Response:
+{
+  "table": "deals",
+  "operation": "groupBy",
+  "group_by": "assigned_user_id",
+  "aggregation": "sum",
+  "field": "amount",
+  "filters": {
+    "status": "WON"
+  },
+  "limit": 5
+}
+
+Question:
+Show overdue high priority tasks
+
+Response:
+{
+  "table": "tasks",
+  "operation": "findMany",
+  "filters": {
+    "priority": "HIGH",
+    "status": "PENDING",
+    "date_range": "OVERDUE"
+  }
+}
+
+
+Question:
+Show deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {},
+  "limit": 5,
+  "sort_by": "created_at",
+  "sort_order": "desc"
+}
+
+Question:
+Show latest deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {},
+  "limit": 5,
+  "sort_by": "created_at",
+  "sort_order": "desc"
+}
+
+Question:
+Show top 5 deals
+
+Response:
+{
+  "table": "deals",
+  "filters": {},
+  "limit": 5,
+  "sort_by": "amount",
+  "sort_order": "desc"
+}
+
+Question:
+Show high priority tasks
+
+Response:
+{
+  "table": "tasks",
+  "filters": {
+    "priority": "HIGH"
+  },
+  "limit": 5
+}
+
+Question:
+Show leads
+
+Response:
+{
+  "table": "leads",
+  "filters": {},
+  "limit": 5
+}
+
+Question:
+Show latest leads
+
+Response:
+{
+  "table": "leads",
+  "filters": {},
+  "limit": 5,
+  "sort_by": "created_at",
+  "sort_order": "desc"
+}
   
 Now analyze this question:
 
 ${question}
 
-Return ONLY VALID JSON.
-Do not add explanations.
-Do not add markdown.
-Do not add text before or after JSON.
+CRITICAL RULES:
+
+1. Return ONLY valid JSON
+2. Always close all brackets
+3. Never return incomplete JSON
+4. Never explain
+5. Never use markdown
+6. Never skip closing braces
+7. Output must be parseable by JSON.parse()
+
+Return ONLY JSON.
 `;
 
     const response = await axios.post(
@@ -610,6 +812,12 @@ Do not add text before or after JSON.
       .trim();
 
     try {
+
+      if (!aiText.endsWith("}")) {
+
+  aiText += "}";
+
+}
 
       const parsed =
         JSON.parse(aiText);
