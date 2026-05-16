@@ -1,95 +1,250 @@
+import { useState } from "react";
+
 export default function ChatMessage({
   message
 }) {
 
+  const [copied, setCopied] =
+    useState(false);
+
+  async function copyResponse() {
+
+    const textToCopy =
+      message.text ||
+      JSON.stringify(
+        message.data,
+        null,
+        2
+      );
+
+    await navigator.clipboard.writeText(
+      textToCopy
+    );
+
+    setCopied(true);
+
+    setTimeout(() => {
+
+      setCopied(false);
+
+    }, 2000);
+
+  }
+
   return (
 
     <div
-      className={`p-4 rounded-xl mb-4 max-w-4xl ${
+      className={`mb-6 flex ${
         message.role === "user"
-          ? "bg-black text-white ml-auto"
-          : "bg-gray-200 text-black"
+          ? "justify-end"
+          : "justify-start"
       }`}
     >
 
-      <p className="whitespace-pre-wrap mb-3">
+      <div
+        className={`max-w-5xl w-full p-4 rounded-2xl relative ${
+          message.role === "user"
+            ? "bg-black text-white max-w-xl"
+            : "bg-[#444654] text-white"
+        }`}
+      >
 
-        {message.text}
+        {/* COPY BUTTON */}
 
+        {message.role === "ai" && (
+
+          <button
+            onClick={copyResponse}
+            className="absolute top-3 right-3 text-xs bg-gray-700 hover:bg-gray-600 px-3 py-1 rounded-lg transition"
+          >
+
+            {copied
+              ? "Copied!"
+              : "Copy"}
+
+          </button>
+
+        )}
+
+        {/* TEXT */}
+
+        {message.text && (
+
+          <p className="whitespace-pre-wrap mb-4">
+
+            {message.text}
+
+          </p>
+
+        )}
+
+{/* USER PROFILE CARD */}
+
+{message.data &&
+ Array.isArray(message.data) &&
+ message.data.length === 1 &&
+ message.data[0].email &&
+ message.data[0].full_name && (
+
+  <div className="bg-[#343541] rounded-2xl p-6 border border-gray-700 max-w-md">
+
+    <div className="flex items-center gap-4">
+
+      <img
+        src={
+          message.data[0]
+            .profile_image ||
+          "https://ui-avatars.com/api/?name=" +
+            message.data[0]
+              .full_name
+        }
+        alt="profile"
+        className="w-20 h-20 rounded-full object-cover"
+      />
+
+      <div>
+
+        <h2 className="text-2xl font-bold">
+
+          {
+            message.data[0]
+              .full_name
+          }
+
+        </h2>
+
+        <p className="text-gray-400">
+
+          {
+            message.data[0]
+              .designation
+          }
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <div className="mt-6 space-y-2 text-sm">
+
+      <p>
+        📧 {
+          message.data[0]
+            .email
+        }
       </p>
 
-      {/* SHOW TABLE DATA */}
+      <p>
+        📱 {
+          message.data[0]
+            .phone
+        }
+      </p>
 
-      {message.data &&
-        Array.isArray(message.data) &&
-        message.data.length > 0 && (
+      <p>
+        🏢 {
+          message.data[0]
+            .department
+        }
+      </p>
 
-        <div className="overflow-x-auto">
+    </div>
 
-          <table className="w-full text-sm border">
+  </div>
 
-            <thead>
-
-              <tr className="bg-gray-300">
-
-                {Object.keys(
-                  message.data[0]
-                ).map((key) => (
-
-                  <th
-                    key={key}
-                    className="border p-2 text-left"
-                  >
-
-                    {key}
-
-                  </th>
-
-                ))}
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-
-              {message.data.map(
-                (row, index) => (
-
-                  <tr key={index}>
-
-                    {Object.values(row).map(
-  (value, i) => (
-
-    <td
-      key={i}
-      className="border p-2"
-    >
-
-      {typeof value === "object" &&
-      value !== null
-        ? Object.values(value).join(
-            " | "
-          )
-        : String(value)}
-
-    </td>
-
-  )
 )}
 
-                  </tr>
+        {/* TABLE */}
 
-                )
-              )}
+        {message.data &&
+          Array.isArray(message.data) &&
+          message.data.length > 0 && (
 
-            </tbody>
+          <div className="overflow-x-auto rounded-xl border border-gray-700">
 
-          </table>
+            <table className="w-full text-sm">
 
-        </div>
+              <thead>
 
-      )}
+                <tr className="bg-[#343541]">
+
+                  {Object.keys(
+                    message.data[0]
+                  ).map((key) => (
+
+                    <th
+                      key={key}
+                      className="border-b border-gray-700 p-3 text-left capitalize"
+                    >
+
+                      {key.replaceAll(
+                        "_",
+                        " "
+                      )}
+
+                    </th>
+
+                  ))}
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                {message.data.map(
+                  (row, index) => (
+
+                    <tr
+                      key={index}
+                      className="hover:bg-[#50535f]"
+                    >
+
+                      {Object.values(
+                        row
+                      ).map(
+                        (
+                          value,
+                          i
+                        ) => (
+
+                          <td
+                            key={i}
+                            className="border-b border-gray-700 p-3"
+                          >
+
+                            {typeof value ===
+                              "object" &&
+                            value !== null
+                              ? Object.values(
+                                  value
+                                ).join(
+                                  " | "
+                                )
+                              : String(
+                                  value
+                                )}
+
+                          </td>
+
+                        )
+                      )}
+
+                    </tr>
+
+                  )
+                )}
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        )}
+
+      </div>
 
     </div>
 

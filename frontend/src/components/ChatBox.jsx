@@ -4,8 +4,8 @@ import {
 
 import api from "../api/axios";
 
-import ChatMessage
-from "./ChatMessage";
+import ChatMessage from "./ChatMessage";
+import Sidebar from "./Sidebar";
 
 export default function ChatBox() {
 
@@ -41,19 +41,47 @@ export default function ChatBox() {
           question
         });
 
-      const aiMessage = {
+      const responseData =
+  response.data.data;
+
+const isTable =
+  Array.isArray(responseData);
+
+const isSimpleObject =
+
+  typeof responseData ===
+    "object" &&
+
+  !Array.isArray(responseData);
+
+let formattedText = "";
+
+if (isSimpleObject) {
+
+  formattedText =
+    Object.entries(
+      responseData
+    )
+      .map(
+        ([key, value]) =>
+
+          `${key
+            .replaceAll("_", " ")
+            .toUpperCase()}: ${value}`
+      )
+      .join("\n");
+
+}
+
+const aiMessage = {
 
   role: "ai",
 
-  text:
-  JSON.stringify(
-    response.data.data,
-    null,
-    2
-  ),
+  text: isTable
+    ? ""
+    : formattedText,
 
-  data:
-    response.data.data
+  data: responseData
 
 };
 
@@ -75,61 +103,78 @@ export default function ChatBox() {
     }
 
     setQuestion("");
-
     setLoading(false);
 
   }
 
   return (
 
-    <div className="bg-white rounded-xl shadow-md p-6 h-[80vh] flex flex-col">
+    <div className="flex h-screen overflow-hidden">
 
-      <div className="flex-1 overflow-y-auto mb-4">
+      <Sidebar />
 
-        {messages.map(
-          (msg, index) => (
+      <div className="flex flex-col flex-1 bg-[#343541]">
 
-            <ChatMessage
-              key={index}
-              message={msg}
+        {/* HEADER */}
+
+        <div className="border-b border-gray-700 p-4 text-white text-xl font-semibold">
+
+          Bitrix AI Assistant
+
+        </div>
+
+        {/* MESSAGES */}
+
+        <div className="flex-1 overflow-y-auto p-6">
+
+          <div className="max-w-4xl mx-auto">
+
+            {messages.map((msg, index) => (
+
+              <ChatMessage
+                key={index}
+                message={msg}
+              />
+
+            ))}
+
+            {loading && (
+
+              <div className="text-gray-300">
+                Bitrix AI thinking...
+              </div>
+
+            )}
+
+          </div>
+
+        </div>
+
+        {/* INPUT */}
+
+        <div className="border-t border-gray-700 p-4 bg-[#40414F]">
+
+          <div className="max-w-4xl mx-auto flex gap-3">
+
+            <input
+              value={question}
+              onChange={(e) =>
+                setQuestion(e.target.value)
+              }
+              placeholder="Ask Bitrix AI..."
+              className="flex-1 bg-[#343541] text-white border border-gray-600 rounded-xl p-4 outline-none"
             />
 
-          )
-        )}
+            <button
+              onClick={sendMessage}
+              className="bg-white text-black px-6 rounded-xl font-semibold"
+            >
+              Send
+            </button>
 
-        {loading && (
+          </div>
 
-          <p className="text-gray-500">
-
-             Bitrix AI thinking...
-
-          </p>
-
-        )}
-
-      </div>
-
-      <div className="flex gap-2">
-
-        <input
-          value={question}
-          onChange={(e) =>
-            setQuestion(
-              e.target.value
-            )
-          }
-          placeholder="Ask Bitrix AI..."
-          className="flex-1 border rounded p-3"
-        />
-
-        <button
-          onClick={sendMessage}
-          className="bg-black text-white px-6 rounded"
-        >
-
-          Send
-
-        </button>
+        </div>
 
       </div>
 

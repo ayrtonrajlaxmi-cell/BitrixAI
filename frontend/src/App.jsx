@@ -4,14 +4,11 @@ import {
   Route
 } from "react-router-dom";
 
-import LoginPage
-from "./pages/LoginPage";
+import LoginPage from "./pages/LoginPage";
+import DashboardPage from "./pages/DashboardPage";
+import ChatPage from "./pages/ChatPage";
 
-import DashboardPage
-from "./pages/DashboardPage";
-
-import ProtectedRoute
-from "./routes/ProtectedRoute";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 import {
   AuthProvider
@@ -33,12 +30,19 @@ export default function App() {
           />
 
           <Route
+            path="/chat"
+            element={
+              <ProtectedRoute>
+                <ChatPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
             path="/dashboard"
             element={
               <ProtectedRoute>
-
                 <DashboardPage />
-
               </ProtectedRoute>
             }
           />

@@ -641,19 +641,58 @@ if (table === "users") {
 
   query.select = {
 
-    full_name: true,
+  full_name: true,
 
-    email: true,
+  email: true,
 
-    designation: true,
+  phone: true,
 
-    department: true,
+  designation: true,
 
-    is_active: true
+  department: true,
 
-  };
+  profile_image: true,
+
+  is_active: true
+
+};
 
 }
+
+if (
+  filters.search
+) {
+
+  where.OR = [
+
+    {
+      full_name: {
+
+        contains:
+          filters.search,
+
+        mode:
+          "insensitive"
+
+      }
+    },
+
+    {
+      email: {
+
+        contains:
+          filters.search,
+
+        mode:
+          "insensitive"
+
+      }
+    }
+
+  ];
+
+}
+
 
 if (table === "contacts") {
 
@@ -908,7 +947,8 @@ return result;
 // DEFAULT FIND MANY
 
 // DEFAULT FIND MANY
-
+console.log("FINAL QUERY:");
+console.log(JSON.stringify(query, null, 2));
 let result =
   await prisma[table]
     .findMany(query);

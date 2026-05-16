@@ -1,25 +1,29 @@
+import Sidebar from "../components/Sidebar";
+
 import KPICards from "../components/KPICards";
-
-import ChatBox
-from "../components/ChatBox";
-
 import RevenueChart from "../components/charts/RevenueChart";
 
 export default function DashboardPage() {
 
   return (
 
-    <div className="min-h-screen bg-gray-100 p-6">
+    <div className="flex h-screen bg-gray-100">
 
-      <h1 className="text-3xl font-bold mb-6">
+      <Sidebar />
 
-        AI CRM Dashboard
+      <div className="flex-1 overflow-y-auto p-6">
 
-      </h1>
+        <h1 className="text-3xl font-bold mb-6">
+          AI CRM Dashboard
+        </h1>
 
-      <KPICards />
-  <RevenueChart />
-      <ChatBox />
+        <KPICards />
+
+        <div className="mt-6">
+          <RevenueChart />
+        </div>
+
+      </div>
 
     </div>
 

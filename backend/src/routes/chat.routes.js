@@ -753,8 +753,75 @@ return match
 
 };
 
+// ======================
+// GREETINGS
+// ======================
 
+if (
+
+  ["hi", "hello", "hey"].includes(
+    lowerQuestion.trim()
+  )
+
+) {
+
+  return res.json({
+
+    success: true,
+
+    question,
+
+    data: {
+
+      message:
+        `Hello ${req.user.full_name} 👋 How can I help you today?`
+
+    }
+
+  });
+
+}
   
+// ======================
+// DATE / TIME
+// ======================
+
+else if (
+
+  lowerQuestion.includes(
+    "today date"
+  ) ||
+
+  lowerQuestion.includes(
+    "today's date"
+  ) ||
+
+  lowerQuestion.includes(
+    "what is today"
+  )
+
+) {
+
+  return res.json({
+
+    success: true,
+
+    question,
+
+    data: {
+
+      today:
+        new Date().toLocaleDateString(),
+
+      time:
+        new Date().toLocaleTimeString()
+
+    }
+
+  });
+
+}
+
 
 // TOTAL REVENUE
 
@@ -1224,6 +1291,52 @@ else if (
 
 }
 
+// ======================
+// USER DETAILS
+// ======================
+
+else if (
+
+  lowerQuestion.includes(
+    
+    "details of"
+
+  ) || 
+
+  lowerQuestion.includes(
+    "profile of"
+  )
+
+
+
+) {
+
+  const name =
+    question
+      .split("of")[1]
+      ?.trim();
+
+  aiResponse = {
+
+    table: "users",
+
+    filters: {
+      search: name
+    },
+
+    limit: 1
+
+  };
+
+  console.log("USER:");
+console.log(req.user);
+
+console.log("QUESTION:");
+console.log(question);
+
+}
+
+
 // SHOW USERS
 
 else if (
@@ -1361,8 +1474,10 @@ else if (
     } catch (error) {
 
       res.status(500).json({
+      
         success: false,
         message: error.message
+        
       });
 
     }
