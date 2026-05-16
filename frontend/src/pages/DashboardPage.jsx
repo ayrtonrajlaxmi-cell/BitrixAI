@@ -1,11 +1,9 @@
-import KPICards
-from "../components/KPICards";
+import KPICards from "../components/KPICards";
 
 import ChatBox
 from "../components/ChatBox";
 
-import RevenueChart
-from "../components/charts/RevenueChart";
+import RevenueChart from "../components/charts/RevenueChart";
 
 export default function DashboardPage() {
 

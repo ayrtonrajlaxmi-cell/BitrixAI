@@ -343,31 +343,32 @@ async function buildQuery(
 
     // AMOUNT GT
 
-    if (filters.amount_gt) {
+    // AMOUNT FILTERS
 
-      where.amount = {
+// AMOUNT FILTERS
 
-        gte: Number(
-          filters.amount_gt
-        )
-
-      };
-
-    }
-
-    // AMOUNT LT
-
-    // AMOUNT LT
-
-if (filters.amount_lt) {
+if (
+  filters.amount_gt ||
+  filters.amount_lt
+) {
 
   where.amount = {
-
-    lte: Number(
-      filters.amount_lt
-    )
-
+    not: null
   };
+
+  if (filters.amount_gt) {
+
+    where.amount.gte =
+      Number(filters.amount_gt);
+
+  }
+
+  if (filters.amount_lt) {
+
+    where.amount.lte =
+      Number(filters.amount_lt);
+
+  }
 
 }
 
@@ -598,10 +599,7 @@ if (filters.date_range) {
   take: Number(limit),
 
   orderBy: {
-
-    [sort_by]:
-      sort_order
-
+    created_at: "desc"
   }
 
 };
@@ -814,41 +812,137 @@ if (
 // GROUP BY
 
 if (
-  operation === "groupBy"
+operation === "groupBy"
 ) {
 
-  const result =
-    await prisma[table]
-      .groupBy({
+const result =
+await prisma[table]
+.groupBy({
 
-        by: [group_by],
+    by: [group_by],
 
-        where,
+    where,
 
-        _sum: {
-          [field]: true
-        },
+    _sum: {
+      [field]: true
+    },
 
-        orderBy: {
-          _sum: {
-            [field]:
-              "desc"
-          }
-        },
+    orderBy: {
+      _sum: {
+        [field]:
+          "desc"
+      }
+    },
 
-        take: limit
+    take: limit
 
-      });
+  });
 
-  return result;
+// ENRICH USER DATA
+
+if (
+
+table === "deals" &&
+
+group_by ===
+  "assigned_user_id"
+
+) {
+
+const enriched =
+  await Promise.all(
+
+    result.map(
+      async (item) => {
+
+        const user =
+          await prisma.users
+            .findFirst({
+
+              where: {
+
+                bitrix_user_id:
+                  item.assigned_user_id
+
+              },
+
+              select: {
+
+                full_name: true,
+
+                email: true
+
+              }
+
+            });
+
+        const total =
+  Number(
+    item._sum[field] || 0
+  );
+
+if (total <= 0) {
+  return null;
+}
+
+return {
+
+  assigned_user:
+    user,
+
+  total
+
+};
+
+      }
+    )
+  );
+
+return enriched.filter(Boolean);
+}
+
+return result;
 
 }
 
 // DEFAULT FIND MANY
 
-const result =
+// DEFAULT FIND MANY
+
+let result =
   await prisma[table]
     .findMany(query);
+
+// REMOVE NULL / EMPTY AMOUNTS
+// SORT TOP DEALS MANUALLY
+if (
+  table === "deals" &&
+  sort_by === "amount"
+) {
+
+  result = result
+
+    .filter(item => {
+
+      return (
+        item.amount !== null &&
+        item.amount !== undefined
+      );
+
+    })
+
+    .sort((a, b) => {
+
+      return (
+        Number(b.amount || 0) -
+        Number(a.amount || 0)
+      );
+
+    })
+
+    .slice(0, limit);
+
+}
 
 return result;
 

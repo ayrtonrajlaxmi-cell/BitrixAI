@@ -82,6 +82,7 @@ module.exports = router;
 
 */
 
+/* 15-05-2026
 const express = require("express");
 
 const router = express.Router();
@@ -147,6 +148,8 @@ router.post(
 
 const lowerQuestion =
   question.toLowerCase();
+
+  
 
 // TOTAL REVENUE
 
@@ -560,6 +563,721 @@ else if (
 
 }
 
+// NORMAL AI
+
+else {
+
+  aiResponse =
+    await askAI(question);
+
+}
+
+      // EXECUTE QUERY
+
+
+      
+     const data =
+  await buildQuery(
+    aiResponse,
+    req.user
+  );
+
+  
+
+
+      const safeData = JSON.parse(
+        JSON.stringify(
+          data,
+          (_, value) =>
+            typeof value === "bigint"
+              ? value.toString()
+              : value
+        )
+      );
+
+      let formattedResponse = "";
+
+// ARRAY RESPONSE
+
+if (
+  Array.isArray(safeData)
+) {
+
+  formattedResponse =
+    `Found ${safeData.length} records`;
+
+}
+
+// OBJECT RESPONSE
+
+else if (
+  typeof safeData === "object"
+) {
+
+  formattedResponse =
+    JSON.stringify(
+      safeData,
+      null,
+      2
+    );
+
+}
+
+      // SAVE MEMORY
+
+    //  await saveMemory(
+   //     req.user.id,
+   //     question,
+   //     aiResponse
+    //  );
+
+      // SAFE BIGINT SERIALIZATION
+
+      
+
+      res.json({
+        success: true,
+        question,
+        ai: aiResponse,
+        response: formattedResponse,
+        data: safeData
+      });
+
+    } catch (error) {
+
+      res.status(500).json({
+        success: false,
+        message: error.message
+      });
+
+    }
+
+  }
+);
+
+module.exports = router;
+
+
+
+===============================================================
+*/
+
+
+const express = require("express");
+
+const router = express.Router();
+
+
+
+const {
+  buildQuery
+} = require("../ai/queryBuilder");
+
+const authMiddleware =
+require("../auth/auth.middleware");
+
+const {
+  askAI
+} = require("../ai/ai.service");
+
+
+
+
+
+
+// CHAT API
+
+router.post(
+  "/",
+  authMiddleware,
+  async (req, res) => {
+
+    try {
+
+      const {
+        question
+      } = req.body;
+
+      if (!question) {
+
+        return res.status(400).json({
+          success: false,
+          message: "Question required"
+        });
+
+      }
+
+      // GET PREVIOUS MEMORY
+
+     // const memory =
+     //   await getMemory(req.user.id);
+
+      // ASK AI
+
+    //  const aiResponse =
+    //    await askAI(
+    //      question,
+     //     memory
+     //   );
+
+     let aiResponse;
+
+// ======================
+// FAST ANALYTICS ROUTING
+// ======================
+
+const lowerQuestion =
+  question.toLowerCase();
+
+  const hasWords = (...words) =>
+words.every(word =>
+lowerQuestion.includes(word)
+);
+
+const extractUserName = () => {
+
+const match =
+question.match(
+/assigned to (.+)$/i
+) ||
+question.match(
+/tasks of (.+)$/i
+) ||
+question.match(
+/deals of (.+)$/i
+);
+
+return match
+? match[1].trim()
+: null;
+
+};
+
+
+  
+
+// TOTAL REVENUE
+
+if (
+
+lowerQuestion.includes(
+"total revenue"
+) ||
+
+lowerQuestion.includes(
+"how much revenue"
+) ||
+
+lowerQuestion.includes(
+"monthly revenue"
+)
+
+)
+ {
+
+  aiResponse = {
+
+      operation: "aggregate",
+
+    table: "deals",
+
+    aggregation: "sum",
+
+    field: "amount",
+
+    filters: {
+      status: "WON",
+      date_range:
+        "THIS_MONTH"
+    }
+
+  };
+
+}
+
+// AVG DEAL SIZE
+
+else if (
+  lowerQuestion.includes(
+    "average deal size"
+  )
+) {
+
+  aiResponse = {
+
+  operation: "aggregate",
+
+  table: "deals",
+
+  aggregation: "avg",
+
+  field: "amount",
+
+  filters: {
+    status: "WON"
+  }
+
+};
+
+}
+
+
+// COUNT WON DEALS
+
+else if (
+  lowerQuestion.includes(
+    "count won deals"
+  )
+) {
+
+  aiResponse = {
+
+    operation: "aggregate",
+
+    table: "deals",
+
+    aggregation: "count",
+
+    filters: {
+      status: "WON"
+    }
+
+  };
+
+}
+
+// WON DEALS COUNT
+
+// WON DEALS COUNT
+
+else if (
+
+hasWords("won", "deals") ||
+
+hasWords("deals", "won") ||
+
+lowerQuestion.includes(
+"which deals are won"
+)
+
+) {
+
+let limit = 5;
+
+const limitMatch =
+question.match(/\d+/);
+
+if (limitMatch) {
+limit =
+Number(limitMatch[0]);
+}
+
+aiResponse = {
+
+table: "deals",
+
+filters: {
+  status: "WON"
+},
+
+limit,
+
+sort_by: "amount",
+
+sort_order: "desc"
+
+};
+
+}
+
+// SHOW TASKS OF USER
+
+else if (
+  lowerQuestion.includes(
+    "tasks of"
+  )
+) {
+
+  const parts =
+    question.split("of");
+
+  const userName =
+    parts[1]?.trim();
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+
+      assigned_user:
+        userName
+
+    },
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW PENDING TASKS
+
+else if (
+hasWords("pending", "tasks")
+) {
+
+const userName =
+extractUserName();
+
+aiResponse = {
+
+table: "tasks",
+
+filters: {
+
+  status: "PENDING",
+
+  ...(userName && {
+    assigned_user:
+      userName
+  })
+
+},
+
+limit: 5
+
+};
+
+}
+
+// SHOW HIGH PRIORITY TASKS
+
+else if (
+hasWords("high", "priority", "tasks")
+) {
+
+const userName =
+extractUserName();
+
+aiResponse = {
+
+table: "tasks",
+
+filters: {
+
+  priority: "HIGH",
+
+  ...(userName && {
+    assigned_user:
+      userName
+  })
+
+},
+
+limit: 5
+
+};
+
+}
+
+// TASKS ASSIGNED TO USER
+
+else if (
+  lowerQuestion.includes(
+    "tasks assigned to"
+  )
+) {
+
+  const name =
+    question
+      .split("assigned to")[1]
+      ?.trim();
+
+  aiResponse = {
+
+    table: "tasks",
+
+    filters: {
+      assigned_user: name
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// SHOW TASKS
+
+else if (
+  lowerQuestion.includes(
+    "show tasks"
+  ) ||
+  lowerQuestion.includes(
+    "latest tasks"
+  )
+) {
+
+  aiResponse = {
+
+    table: "tasks",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// DEALS ABOVE X
+
+else if (
+  lowerQuestion.includes(
+    "deals above"
+  )
+) {
+
+  const amount =
+    lowerQuestion.match(/\d+/)?.[0];
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      amount_gt: amount
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// DEALS BELOW X
+
+else if (
+  lowerQuestion.includes(
+    "deals below"
+  )
+) {
+
+  const amount =
+    lowerQuestion.match(/\d+/)?.[0];
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      amount_lt: amount
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// DEALS ASSIGNED TO USER
+
+else if (
+  lowerQuestion.includes(
+    "deals assigned to"
+  )
+) {
+
+  const name =
+    question
+      .split("assigned to")[1]
+      ?.trim();
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {
+      assigned_user: name
+    },
+
+    limit: 5
+
+  };
+
+}
+
+// TOP DEALS
+
+else if (
+  lowerQuestion.includes(
+    "top"
+  ) &&
+  lowerQuestion.includes(
+    "deals"
+  )
+) {
+
+  const limitMatch =
+    question.match(/\d+/);
+
+  const limit =
+    limitMatch
+      ? Number(limitMatch[0])
+      : 5;
+
+  aiResponse = {
+
+    table: "deals",
+
+    filters: {},
+
+    limit,
+
+    sort_by: "amount",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW DEALS
+
+else if (
+  lowerQuestion.includes(
+    "show deals"
+  ) ||
+  lowerQuestion.includes(
+    "latest deals"
+  )
+) {
+
+  aiResponse = {
+
+    table: "deals",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW LEADS
+
+// SHOW LEADS
+
+else if (
+  lowerQuestion.includes(
+    "show leads"
+  ) ||
+  lowerQuestion.includes(
+    "latest leads"
+  )
+) {
+
+  aiResponse = {
+
+    table: "leads",
+
+    limit: 5,
+
+    sort_by:
+      "bitrix_created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW CONTACTS
+
+else if (
+  lowerQuestion.includes(
+    "show contacts"
+  )
+) {
+
+  aiResponse = {
+
+    table: "contacts",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+// SHOW USERS
+
+else if (
+  lowerQuestion.includes(
+    "show users"
+  )
+) {
+
+  aiResponse = {
+
+    table: "users",
+
+    limit: 5,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
+
+  };
+
+}
+
+else if (
+
+lowerQuestion.includes(
+"top sales users"
+) ||
+
+lowerQuestion.includes(
+"highest deals"
+) ||
+
+lowerQuestion.includes(
+"highest revenue"
+)
+
+) {
+
+aiResponse = {
+
+operation: "groupBy",
+
+table: "deals",
+
+group_by:
+  "assigned_user_id",
+
+field: "amount",
+
+limit: 5
+
+};
+
+}
 // NORMAL AI
 
 else {
