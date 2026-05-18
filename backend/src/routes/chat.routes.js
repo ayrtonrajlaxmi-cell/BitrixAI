@@ -1292,50 +1292,48 @@ else if (
 }
 
 // ======================
-// USER DETAILS
+// USER DETAILS / PROFILE
 // ======================
 
 else if (
 
-  lowerQuestion.includes(
-    
-    "details of"
-
-  ) || 
-
-  lowerQuestion.includes(
-    "profile of"
-  )
-
-
+  lowerQuestion.includes("details of") ||
+  lowerQuestion.includes("profile of") ||
+  lowerQuestion.includes("user info of") ||
+  lowerQuestion.includes("show user") ||
+  lowerQuestion.includes("user ")
 
 ) {
 
-  const name =
-    question
-      .split("of")[1]
-      ?.trim();
+  let userName = question
+
+    .replace(/details of/gi, "")
+    .replace(/profile of/gi, "")
+    .replace(/user info of/gi, "")
+    .replace(/show user/gi, "")
+    .replace(/user/gi, "")
+    .trim();
+
+  console.log("EXTRACTED USER:");
+  console.log(userName);
 
   aiResponse = {
 
     table: "users",
 
     filters: {
-      search: name
+      search: userName
     },
 
-    limit: 1
+    limit: 1,
+
+    sort_by: "created_at",
+
+    sort_order: "desc"
 
   };
 
-  console.log("USER:");
-console.log(req.user);
-
-console.log("QUESTION:");
-console.log(question);
-
 }
-
 
 // SHOW USERS
 
@@ -1473,14 +1471,20 @@ else if (
 
     } catch (error) {
 
-      res.status(500).json({
-      
-        success: false,
-        message: error.message
-        
-      });
+  console.log("CHAT ERROR:");
+  console.log(error);
 
-    }
+  res.status(500).json({
+
+    success: false,
+
+    message: error.message,
+
+    stack: error.stack
+
+  });
+
+}
 
   }
 );

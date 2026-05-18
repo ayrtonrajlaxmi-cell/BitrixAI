@@ -91,16 +91,21 @@ export default function ChatMessage({
     <div className="flex items-center gap-4">
 
       <img
-        src={
+  src={
+    message.data[0]
+      ?.profile_image &&
+    message.data[0]
+      ?.profile_image !== "null"
+      ? message.data[0]
+          .profile_image
+      : `https://ui-avatars.com/api/?name=${encodeURIComponent(
           message.data[0]
-            .profile_image ||
-          "https://ui-avatars.com/api/?name=" +
-            message.data[0]
-              .full_name
-        }
-        alt="profile"
-        className="w-20 h-20 rounded-full object-cover"
-      />
+            .full_name
+        )}`
+  }
+  alt="profile"
+  className="w-20 h-20 rounded-full object-cover border border-gray-600"
+/>
 
       <div>
 
@@ -138,7 +143,7 @@ export default function ChatMessage({
       <p>
         📱 {
           message.data[0]
-            .phone
+             .phone || "Not Available"
         }
       </p>
 

@@ -21,8 +21,23 @@ async function syncUsers() {
         "user.get.json",
         {
           params: {
-            start: start
-          }
+
+  start: start,
+
+  select: [
+    "ID",
+    "NAME",
+    "LAST_NAME",
+    "EMAIL",
+    "PERSONAL_MOBILE",
+    "WORK_PHONE",
+    "PERSONAL_PHOTO",
+    "WORK_POSITION",
+    "UF_DEPARTMENT",
+    "ACTIVE"
+  ]
+
+}
         }
       );
 
@@ -33,6 +48,20 @@ async function syncUsers() {
       totalFetched += users.length;
 
       for (const user of users) {
+
+        if (
+  `${user.NAME} ${user.LAST_NAME}`
+    .toLowerCase()
+    .includes("sudhir")
+) {
+
+  console.log("SUDHIR DATA:");
+  console.log(user);
+
+}
+
+        console.log("BITRIX USER DATA:");
+  console.log(user);
 
         // FULL NAME
 
@@ -63,43 +92,81 @@ async function syncUsers() {
 
           update: {
 
-            bitrix_user_id: Number(user.ID),
+  bitrix_user_id: Number(user.ID),
 
-            full_name: fullName || "Unknown",
+  full_name: fullName || "Unknown",
 
-            department: department,
+  email:
+  user.EMAIL?.trim()
+    ? user.EMAIL.trim()
+    : `user_${user.ID}@temp.local`,
 
-            designation: user.WORK_POSITION || null,
+ phone: (
+  user.PERSONAL_MOBILE ||
+  user.WORK_PHONE ||
+  ""
+).substring(0, 50),
 
-            is_active:
-              user.ACTIVE === true ||
-              user.ACTIVE === "Y",
+  profile_image:
+    user.PERSONAL_PHOTO ||
+    null,
 
-            updated_at: new Date()
-          },
+  department: department,
+
+  designation: (
+  user.WORK_POSITION || ""
+).substring(0, 255),
+
+  is_active:
+    user.ACTIVE === true ||
+    user.ACTIVE === "Y",
+
+  updated_at: new Date()
+
+},
 
           create: {
 
-            tenant_id: TENANT_ID,
+  tenant_id: TENANT_ID,
 
-            role_id: null,
+  role_id: null,
 
-            bitrix_user_id: Number(user.ID),
+  bitrix_user_id:
+    Number(user.ID),
 
-            full_name: fullName || "Unknown",
+  full_name:
+    fullName || "Unknown",
 
-            email: user.EMAIL || `user_${user.ID}@temp.local`,
+  email:
+  user.EMAIL?.trim()
+    ? user.EMAIL.trim()
+    : `user_${user.ID}@temp.local`,
 
-            password_hash: "TEMP_AUTH",
+  phone: (
+  user.PERSONAL_MOBILE ||
+  user.WORK_PHONE ||
+  ""
+).substring(0, 50),
 
-            department: department,
+  profile_image:
+    user.PERSONAL_PHOTO ||
+    null,
 
-            designation: user.WORK_POSITION || null,
+  password_hash:
+    "TEMP_AUTH",
 
-            is_active:
-              user.ACTIVE === true ||
-              user.ACTIVE === "Y"
-          }
+  department:
+    department,
+
+  designation: (
+  user.WORK_POSITION || ""
+).substring(0, 255),
+
+  is_active:
+    user.ACTIVE === true ||
+    user.ACTIVE === "Y"
+
+}
         });
 
       }

@@ -298,16 +298,17 @@ async function buildQuery(
 
   // RBAC
 
-  if (
-    table === "users" &&
-    user.role !== "ADMIN"
-  ) {
+ if (
+  table === "users" &&
+  !["ADMIN", "SUPER_ADMIN"]
+    .includes(user.role)
+) {
 
-    throw new Error(
-      "Access denied"
-    );
+  throw new Error(
+    "Access denied"
+  );
 
-  }
+}
 
   const where = {};
 
