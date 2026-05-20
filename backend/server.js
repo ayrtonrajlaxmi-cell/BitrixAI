@@ -13,6 +13,11 @@ const authRoutes = require("./src/routes/auth.routes");
 const dealsRoutes = require("./src/routes/deals.routes");
 const chatRoutes = require("./src/routes/chat.routes");
 
+const syncDepartments =
+require("./src/services/departmentsSync.service");
+
+syncDepartments();
+
 app.use("/api/auth", authRoutes);
 app.use("/api/deals", dealsRoutes);
 app.use("/api", syncRoutes);

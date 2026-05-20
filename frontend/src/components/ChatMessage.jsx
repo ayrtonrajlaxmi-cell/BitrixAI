@@ -219,17 +219,59 @@ export default function ChatMessage({
                             className="border-b border-gray-700 p-3"
                           >
 
-                            {typeof value ===
-                              "object" &&
-                            value !== null
-                              ? Object.values(
-                                  value
-                                ).join(
-                                  " | "
-                                )
-                              : String(
-                                  value
-                                )}
+                            {typeof value === "object" &&
+ value !== null ? (
+
+  value.full_name ? (
+
+    <div className="flex items-center gap-3 min-w-[300px]">
+
+      <img
+        src={
+          value?.profile_image &&
+          value?.profile_image !== "null"
+            ? value.profile_image
+            : `https://ui-avatars.com/api/?name=${encodeURIComponent(
+                value.full_name
+              )}`
+        }
+        alt="profile"
+        className="w-14 h-14 rounded-full object-cover border border-gray-600"
+      />
+
+      <div>
+
+        <div className="font-bold text-base">
+          {value.full_name}
+        </div>
+
+        <div className="text-sm text-gray-300">
+          {value.designation}
+        </div>
+
+        <div className="text-sm">
+          📧 {value.email}
+        </div>
+
+        <div className="text-sm">
+          📱 {value.phone || "Not Available"}
+        </div>
+
+      </div>
+
+    </div>
+
+  ) : (
+
+    JSON.stringify(value)
+
+  )
+
+) : (
+
+  String(value)
+
+)}
 
                           </td>
 

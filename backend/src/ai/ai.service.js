@@ -443,6 +443,7 @@ tasks
 leads
 contacts
 users
+departments
 
 Possible filters:
 
@@ -690,6 +691,86 @@ Response:
   }
 }
 
+Multilingual Examples:
+
+Question:
+top deals dikhao
+
+Response:
+{
+  "table": "deals",
+  "filters": {},
+  "limit": 5,
+  "sort_by": "amount",
+  "sort_order": "desc"
+}
+
+Question:
+mujhe pending tasks batao
+
+Response:
+{
+  "table": "tasks",
+  "filters": {
+    "status": "PENDING"
+  },
+  "limit": 5
+}
+
+Question:
+HR department ka head kaun hai
+
+Response:
+{
+  "table": "departments",
+  "filters": {
+    "department_name": "HR"
+  },
+  "limit": 1
+}
+
+Question:
+sales department me employees dikhao
+
+Response:
+{
+  "table": "users",
+  "filters": {
+    "department_name": "Sales"
+  },
+  "limit": 20
+}
+
+Question:
+highest revenue kisne generate kiya
+
+Response:
+{
+  "table": "deals",
+  "operation": "groupBy",
+  "group_by": "assigned_user_id",
+  "aggregation": "sum",
+  "field": "amount",
+  "filters": {
+    "status": "WON"
+  },
+  "limit": 5
+}
+
+Question:
+aaj ke top deals dikhao
+
+Response:
+{
+  "table": "deals",
+  "filters": {
+    "date_range": "TODAY"
+  },
+  "limit": 5,
+  "sort_by": "amount",
+  "sort_order": "desc"
+}
+  
 
 Question:
 Show deals

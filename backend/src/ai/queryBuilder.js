@@ -31,7 +31,9 @@ async function buildQuery(
 
     "contacts",
 
-    "users"
+    "users",
+
+    "departments"
 
   ];
 
@@ -270,6 +272,16 @@ async function buildQuery(
 
 } = aiResponse;
 
+console.log("TABLE:", table);
+console.log("FILTERS:", filters);
+
+console.log("TABLE RECEIVED:");
+console.log(table);
+
+console.log("AI RESPONSE:");
+console.log(aiResponse);
+
+
   // SECURITY
 
   const allowedTables = [
@@ -282,9 +294,14 @@ async function buildQuery(
 
     "contacts",
 
-    "users"
+    "users",
+    
+  "departments"
+
 
   ];
+
+  console.log("ALLOWED TABLE CHECK:", table);
 
   if (
     !allowedTables.includes(table)
@@ -593,6 +610,52 @@ if (filters.date_range) {
 }
 
 
+  // department data 
+
+  if (
+table === "users" &&
+filters.department_name
+) {
+
+const dept =
+await prisma.departments
+.findFirst({
+
+
+    where: {
+
+      name: {
+
+        contains:
+          filters.department_name,
+
+        mode:
+          "insensitive"
+
+      }
+
+    }
+
+  });
+
+
+if (dept) {
+
+
+where.department = {
+  equals: String(
+    dept.bitrix_department_id
+  )
+};
+
+
+}
+
+}
+
+
+
+
   const query = {
 
   where,
@@ -691,6 +754,46 @@ if (
     }
 
   ];
+
+}
+
+if (table === "departments") {
+
+query.select = {
+
+bitrix_department_id: true,
+
+name: true,
+
+parent_id: true,
+
+head_user_id: true
+
+
+};
+
+if (
+
+table === "departments" &&
+
+filters.department_name
+
+) {
+
+where.name = {
+
+
+contains:
+  filters.department_name,
+
+mode:
+  "insensitive"
+
+
+};
+
+}
+
 
 }
 
@@ -878,6 +981,8 @@ await prisma[table]
 
   });
 
+
+
 // ENRICH USER DATA
 
 if (
@@ -953,6 +1058,66 @@ console.log(JSON.stringify(query, null, 2));
 let result =
   await prisma[table]
     .findMany(query);
+
+    // ======================
+// ENRICH DEPARTMENT HEAD
+// ======================
+
+if (table === "departments") {
+
+  result = await Promise.all(
+
+    result.map(async (dept) => {
+
+      let headUser = null;
+
+      if (dept.head_user_id) {
+
+        headUser =
+          await prisma.users.findFirst({
+
+            where: {
+
+              bitrix_user_id:
+                dept.head_user_id
+
+            },
+
+            select: {
+
+  full_name: true,
+
+  email: true,
+
+  phone: true,
+
+  designation: true,
+
+  department: true,
+
+  profile_image: true
+
+}
+
+          });
+
+      }
+
+      return {
+
+  department_name:
+    dept.name,
+
+  head_user:
+    headUser
+
+};
+
+    })
+
+  );
+
+}
 
 // REMOVE NULL / EMPTY AMOUNTS
 // SORT TOP DEALS MANUALLY

@@ -54,6 +54,25 @@ model chat_messages {
   @@index([session_id], map: "idx_chat_messages_session")
 }
 
+model departments {
+
+  id                   String   @id @default(uuid())
+
+  tenant_id            String?
+
+  bitrix_department_id Int      @unique
+
+  name                 String
+
+  parent_id            Int?
+
+  head_user_id         Int?
+
+  created_at           DateTime @default(now())
+
+  updated_at           DateTime @updatedAt
+}
+
 model chat_sessions {
   id                String              @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
   tenant_id         String?             @db.Uuid

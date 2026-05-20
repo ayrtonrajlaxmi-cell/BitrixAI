@@ -774,7 +774,7 @@ if (
     data: {
 
       message:
-        `Hello ${req.user.full_name} 👋 How can I help you today?`
+        `Hello ${req.user.full_name || "Buddy"} 👋 How can I help you today?`
 
     }
 
@@ -1269,6 +1269,53 @@ else if (
 
 }
 
+
+// show department based details 
+
+else if (
+lowerQuestion.includes(
+"employees in"
+) &&
+lowerQuestion.includes(
+"department"
+)
+) {
+
+const match =
+question.match(
+/employees in (.+) department/i
+);
+
+const departmentName =
+match?.[1]?.trim();
+
+console.log(
+"DEPARTMENT NAME:"
+);
+
+console.log(
+departmentName
+);
+
+
+aiResponse = {
+
+
+table: "users",
+
+filters: {
+  department_name:
+    departmentName
+},
+
+limit: 20
+
+
+};
+
+}
+
+
 // SHOW CONTACTS
 
 else if (
@@ -1286,6 +1333,45 @@ else if (
     sort_by: "created_at",
 
     sort_order: "desc"
+
+  };
+
+}
+
+
+// ======================
+// HEAD OF DEPARTMENT
+// ======================
+
+else if (
+
+  lowerQuestion.includes("head of") &&
+
+  lowerQuestion.includes("department")
+
+) {
+
+  const match =
+    question.match(
+      /head of (.+) department/i
+    );
+
+  const departmentName =
+    match?.[1]?.trim();
+
+  console.log("DEPARTMENT:");
+  console.log(departmentName);
+
+  aiResponse = {
+
+    table: "departments",
+
+    filters: {
+      department_name:
+        departmentName
+    },
+
+    limit: 1
 
   };
 
@@ -1334,6 +1420,40 @@ else if (
   };
 
 }
+
+else if (
+
+lowerQuestion.includes(
+"show departments"
+) ||
+
+lowerQuestion.includes(
+"all departments"
+) ||
+
+lowerQuestion.includes(
+"list departments"
+)
+
+) {
+
+aiResponse = {
+
+
+table: "departments",
+
+limit: 100,
+
+sort_by: "created_at",
+
+sort_order: "desc"
+
+
+};
+
+}
+
+
 
 // SHOW USERS
 
@@ -1400,7 +1520,8 @@ else {
 
       // EXECUTE QUERY
 
-
+console.log("AI RESPONSE:");
+console.log(aiResponse);
       
      const data =
   await buildQuery(
